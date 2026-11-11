@@ -1,0 +1,6 @@
+SYSTEM ALPHA MANUAL - ASSET COMPONENT 1
+Operational Specifications:
+- Nominal Operating Voltage: 480V AC, 3-phase.
+- Maximum Pressure Rating: 150 PSI at 200°F.
+- Maintenance Schedule: Inspect seals and lubrication every 6 months. If operating in high-dust environments, inspect every 3 months.
+- Emergency Shutdown: In the event of a pressure spike exceeding 180 PSI, immediately trip the primary breaker circuit located in Panel B-4.

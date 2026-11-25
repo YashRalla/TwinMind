@@ -1,5 +1,7 @@
 using CoreEngine.Data;
 using CoreEngine; // Adjusts to find AssetComponent and DocumentHotspot in the root namespace
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace CoreEngine.Repositories;
 
@@ -12,40 +14,40 @@ public class SqlAssetRepository : IAssetRepository
         _context = context;
     }
 
-    public List<AssetComponent> AllAssets()
+    public async Task<List<AssetComponent>> AllAssets()
     {
-        return _context.AssetComponents.ToList();
-    }
+        return await _context.AssetComponents.ToListAsync();
+    }//Async method, so have to use await here. Can either use a separate variable for await, or can directly use await like this. 
 
-    public AssetComponent? GetAsset(string ID)
+    public async Task<AssetComponent?> GetAsset(string ID)
     {
-        return _context.AssetComponents.Find(ID);
-    }
+        return await _context.AssetComponents.FindAsync(ID);
+    }//Changing Find to FindAsync
 
-    public List<DocumentHotspot> AllHotspots()
+    public async Task<List<DocumentHotspot>> AllHotspots()
     {
-        return _context.DocumentHotspots.ToList();
-    }
+        return await _context.DocumentHotspots.ToListAsync();
+    }//Changing ToList to ToListAsync
 
-    public void AddAsset(AssetComponent asset)
+    public async Task AddAsset(AssetComponent asset)
     {
         _context.AssetComponents.Add(asset);
-        _context.SaveChanges();
-    }
+        await _context.SaveChangesAsync();
+    }//Task<void> isn't a thing so we just write Task
 
-    public void UpdateAsset(AssetComponent asset)
+    public async Task UpdateAsset(AssetComponent asset)
     {
-        var existingAsset = _context.AssetComponents.Find(asset.Id);
+        var existingAsset = await _context.AssetComponents.FindAsync(asset.Id);
 	if (existingAsset != null)
 	{
             _context.Entry(existingAsset).CurrentValues.SetValues(asset);
-	    _context.SaveChanges();
+	    await _context.SaveChangesAsync();
 	}
     }
 
-    public void DeleteAsset(AssetComponent asset)
+    public async Task DeleteAsset(AssetComponent asset)
     {
         _context.AssetComponents.Remove(asset);
-	_context.SaveChanges();
+	await _context.SaveChangesAsync();
     }
 }

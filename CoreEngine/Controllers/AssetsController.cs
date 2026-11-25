@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using CoreEngine.Repositories;
+using System.Threading.Tasks;
 
 namespace CoreEngine.Controllers;
 
@@ -16,13 +17,13 @@ public class AssetsController : ControllerBase
 
 	[HttpGet(Name="GetAssets")]
 
-	public IEnumerable<AssetComponent> Get() => _assetRepo.AllAssets();
+	public async Task<IEnumerable<AssetComponent>> Get() => await _assetRepo.AllAssets();
 
 	[HttpGet("{id}")]
 
-	public ActionResult<AssetComponent> GetAsset(string id)
+	public async Task<ActionResult<AssetComponent>> GetAsset(string id)
 	{
-		var asset = _assetRepo.GetAsset(id);
+		var asset = await _assetRepo.GetAsset(id);
 		if (asset == null)
 		{
 			return NotFound();
@@ -32,39 +33,39 @@ public class AssetsController : ControllerBase
 
 	[HttpPost]
 
-	public IActionResult Create(AssetComponent asset)
+	public async Task<IActionResult> Create(AssetComponent asset)
 	{
-		_assetRepo.AddAsset(asset);
+		await _assetRepo.AddAsset(asset);
 		return CreatedAtAction(nameof(GetAsset), 
 				new { id = asset.Id }, asset);
 	}
 
 	[HttpPut("{id}")]
 
-	public IActionResult Update(string id, AssetComponent asset)
+	public async Task<IActionResult> Update(string id, AssetComponent asset)
 	{
 		if (id != asset.Id)
 			return BadRequest();
 
-		var existingAsset = _assetRepo.GetAsset(id);
+		var existingAsset = await _assetRepo.GetAsset(id);
 		if (existingAsset is null)
 			return NotFound();
 
-		_assetRepo.UpdateAsset(asset);
+		await _assetRepo.UpdateAsset(asset);
 
 		return NoContent();
 	}
 
 	[HttpDelete("{id}")]
 
-	public IActionResult Delete(string id)
+	public async Task<IActionResult> Delete(string id)
 	{
-		var asset = _assetRepo.GetAsset(id);
+		var asset = await _assetRepo.GetAsset(id);
 
 		if (asset is null)
 			return NotFound();
 
-		_assetRepo.DeleteAsset(asset);
+		await _assetRepo.DeleteAsset(asset);
 
 		return NoContent();
 	}

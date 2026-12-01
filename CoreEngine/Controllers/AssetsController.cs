@@ -80,7 +80,7 @@ public class AssetsController : ControllerBase
 
 	[HttpDelete("{id}")]
 
-	public async Task<IActionResult> Delete(string id)
+	public async Task<IActionResult> Delete(string id)// No need for DTO for this one
 	{
 		var asset = await _assetRepo.GetAsset(id);
 

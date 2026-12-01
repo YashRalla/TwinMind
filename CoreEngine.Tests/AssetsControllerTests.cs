@@ -1,6 +1,7 @@
 using Xunit;
 using Moq;
 using Microsoft.AspNetCore.Mvc;
+using CoreEngine.Models;
 using CoreEngine.Controllers;
 using CoreEngine.Repositories;
 using System.Threading.Tasks;
@@ -39,14 +40,15 @@ public class AssetsControllerTests
 	var controller = new AssetsController(mockRepo.Object);
 
 	var result = await controller.GetAsset(ID);
-	Assert.NotNull(result.Value);
-	Assert.Equal(ID, result.Value.Id);
+	var okResult = Assert.IsType<OkObjectResult>(result.Result);
+	var response = Assert.IsType<AssetComponentResponse>(okResult.Value);
+	Assert.Equal(ID, response.Id);
     }
 
     [Fact]
     public async Task CreateNewAsset()
     {
-	var asset = new AssetComponent
+	var request = new CreateAssetRequest
 	{
 		Id = "1",
 		Name = "Test Asset",
@@ -56,8 +58,8 @@ public class AssetsControllerTests
 	var mockRepo = new Mock<IAssetRepository>();
 	var controller = new AssetsController(mockRepo.Object);
 
-	var result = await controller.Create(asset);
-	Assert.IsType<CreatedAtActionResult>(result);
+	var result = await controller.Create(request);
+	Assert.IsType<CreatedAtActionResult>(result.Result);
     }
 
     [Fact]
@@ -72,11 +74,18 @@ public class AssetsControllerTests
 		Tag = "Tag_1-1",
 		Status = "Active"
 	};
+	var request = new CreateAssetRequest
+	{
+		Id = asset.Id,
+		Tag = asset.Tag,
+		Name = asset.Name,
+		Status = asset.Status
+	};
 	var mockRepo = new Mock<IAssetRepository>();
 	var controller = new AssetsController(mockRepo.Object);
 
-	var result = await controller.Update(urlID, asset);
-	Assert.IsType<BadRequestResult>(result);
+	var result = await controller.Update(urlID, request);
+	Assert.IsType<BadRequestResult>(result.Result);
     }
 
     [Fact]
@@ -91,14 +100,21 @@ public class AssetsControllerTests
 		Tag = "Tag_1-1",
 		Status = "Active"
 	};
+	var request = new CreateAssetRequest
+        {
+                Id = asset.Id,
+                Tag = asset.Tag,
+                Name = asset.Name,
+                Status = asset.Status
+        };
 	var mockRepo = new Mock<IAssetRepository>();
 	//Not writing the below line as I believe it has the same effect as not writing it at all
 	//mockRepo.Setup(repo => repo.GetAsset(ID)).Returns(null);
 
 	var controller = new AssetsController(mockRepo.Object);
 
-        var result = await controller.Update(urlID, asset);
-        Assert.IsType<NotFoundResult>(result);
+        var result = await controller.Update(urlID, request);
+        Assert.IsType<NotFoundResult>(result.Result);
     }
 
     [Fact]
@@ -124,9 +140,15 @@ public class AssetsControllerTests
 		Tag = "Tag_1-1",
 		Status = "Active"
 	};
-
-	var result = await controller.Update(ID, updatedAsset);
-	Assert.IsType<NoContentResult>(result);
+	var request = new CreateAssetRequest
+        {
+                Id = updatedAsset.Id,
+                Tag = updatedAsset.Tag,
+                Name = updatedAsset.Name,
+                Status = updatedAsset.Status
+        };
+	var result = await controller.Update(ID, request);
+	Assert.IsType<NoContentResult>(result.Result);
     }
 
     [Fact]

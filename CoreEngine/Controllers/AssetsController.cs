@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using CoreEngine.Repositories;
+using CoreEngine.Models;//Adding this as the DTO involves files in Models.
 using System.Threading.Tasks;
+using Mapster;
 
 namespace CoreEngine.Controllers;
 
@@ -17,41 +19,61 @@ public class AssetsController : ControllerBase
 
 	[HttpGet(Name="GetAssets")]
 
-	public async Task<IEnumerable<AssetComponent>> Get() => await _assetRepo.AllAssets();
+	public async Task<ActionResult<IEnumerable<AssetComponent>>> Get()
+	{
+		var assets = await _assetRepo.AllAssets();
+		var response = assets.Adapt<IEnumerable<AssetComponentResponse>>();
+		return Ok(response);
+	}
 
 	[HttpGet("{id}")]
 
-	public async Task<ActionResult<AssetComponent>> GetAsset(string id)
+	public async Task<ActionResult<AssetComponentResponse>> GetAsset(string id)//As part of DTO, updated AssetComponent to AssetComponentResponse
 	{
 		var asset = await _assetRepo.GetAsset(id);
 		if (asset == null)
 		{
 			return NotFound();
 		}
-		return asset;
+		
+		/*AssetComponentResponse response = new AssetComponentResponse
+		{
+			Id = asset.Id,
+			Tag = asset.Tag,
+			Name = asset.Name,
+			Status = asset.Status,
+			LastInspectTime = asset.LastInspectTime,
+		};*///Only adding this block to show what I would probably do manually, but no need for all of this as I have installed Mapster NuGet pkg.
+
+		var response = asset.Adapt<AssetComponentResponse>();//This is the Mapster line, replaces the need for the above commented block of code.
+
+		return Ok(response);//Can also do return response;
 	}
 
 	[HttpPost]
 
-	public async Task<IActionResult> Create(AssetComponent asset)
+	public async Task<ActionResult<AssetComponentResponse>> Create(CreateAssetRequest request)
 	{
+		var asset = request.Adapt<AssetComponent>();
 		await _assetRepo.AddAsset(asset);
+		var response = asset.Adapt<AssetComponentResponse>();
 		return CreatedAtAction(nameof(GetAsset), 
-				new { id = asset.Id }, asset);
+				new { id = response.Id }, response);
 	}
 
 	[HttpPut("{id}")]
 
-	public async Task<IActionResult> Update(string id, AssetComponent asset)
+	public async Task<ActionResult<AssetComponentResponse>> Update(string id, CreateAssetRequest request)
 	{
-		if (id != asset.Id)
+		if (id != request.Id)
 			return BadRequest();
 
 		var existingAsset = await _assetRepo.GetAsset(id);
 		if (existingAsset is null)
 			return NotFound();
-
-		await _assetRepo.UpdateAsset(asset);
+		
+		request.Adapt(existingAsset);
+		await _assetRepo.UpdateAsset(existingAsset);
 
 		return NoContent();
 	}

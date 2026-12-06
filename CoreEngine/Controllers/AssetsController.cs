@@ -43,7 +43,7 @@ public class AssetsController : ControllerBase
 			Name = asset.Name,
 			Status = asset.Status,
 			LastInspectTime = asset.LastInspectTime,
-		};*///Only adding this block to show what I would probably do manually, but no need for all of this as I have installed Mapster NuGet pkg.
+		};*///Only adding this block to show what I would probably do manually, but no need for all of this as I have installed the Mapster NuGet pkg.
 
 		var response = asset.Adapt<AssetComponentResponse>();//This is the Mapster line, replaces the need for the above commented block of code.
 

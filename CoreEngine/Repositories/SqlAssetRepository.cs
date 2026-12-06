@@ -16,13 +16,14 @@ public class SqlAssetRepository : IAssetRepository
 
     public async Task<List<AssetComponent>> AllAssets()
     {
-        return await _context.AssetComponents.ToListAsync();
+        return await _context.AssetComponents.AsNoTracking().ToListAsync();
     }//Async method, so have to use await here. Can either use a separate variable for await, or can directly use await like this. 
 
     public async Task<AssetComponent?> GetAsset(string ID)
     {
-        return await _context.AssetComponents.FindAsync(ID);
-    }//Changing Find to FindAsync
+        return await _context.AssetComponents.AsNoTracking()
+		.FirstOrDefaultAsync(a => a.Id == ID);
+    }//Changed Find to FindAsync, later replaced with FirstOrDefaultAsync
 
     public async Task<List<DocumentHotspot>> AllHotspots()
     {

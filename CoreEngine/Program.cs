@@ -134,6 +134,6 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<CoreEngineContext>();
-    dbContext.Database.Migrate(); // This triggers UseSeeding!
+    await dbContext.Database.MigrateAsync(); // This triggers UseSeeding!
 }
 app.Run();

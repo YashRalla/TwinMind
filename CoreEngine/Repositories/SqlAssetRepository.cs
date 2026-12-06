@@ -38,7 +38,8 @@ public class SqlAssetRepository : IAssetRepository
 
     public async Task UpdateAsset(AssetComponent asset)
     {
-        var existingAsset = await _context.AssetComponents.FindAsync(asset.Id);
+        var existingAsset = await _context.AssetComponents
+		.FirstOrDefaultAsync(a => a.Id == asset.Id);
 	if (existingAsset != null)
 	{
             _context.Entry(existingAsset).CurrentValues.SetValues(asset);
@@ -48,7 +49,13 @@ public class SqlAssetRepository : IAssetRepository
 
     public async Task DeleteAsset(AssetComponent asset)
     {
-        _context.AssetComponents.Remove(asset);
-	await _context.SaveChangesAsync();
+    	var trackedAsset = await _context.AssetComponents
+		.FirstOrDefaultAsync(a => a.Id == asset.Id);
+
+    	if (trackedAsset != null)
+    	{
+        	_context.AssetComponents.Remove(trackedAsset);
+        	await _context.SaveChangesAsync();
+    	}
     }
 }

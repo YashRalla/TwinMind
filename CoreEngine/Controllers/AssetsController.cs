@@ -19,7 +19,7 @@ public class AssetsController : ControllerBase
 
 	[HttpGet(Name="GetAssets")]
 
-	public async Task<ActionResult<IEnumerable<AssetComponent>>> Get()
+	public async Task<ActionResult<IEnumerable<AssetComponentResponse>>> Get()
 	{
 		var assets = await _assetRepo.AllAssets();
 		var response = assets.Adapt<IEnumerable<AssetComponentResponse>>();

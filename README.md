@@ -35,7 +35,7 @@ TwinMind models physical assets, component hierarchies, and interactive document
 ## Tech Stack
 
 * **Backend API:** C#, .NET, ASP.NET Core Web API
-* **ORM & Database:** Entity Framework Core, LINQ, SQL Server / Relational DB
+* **ORM & Database:** Entity Framework Core, LINQ, PostgreSQL (pgvector)
 * **Object Mapping:** Mapster
 * **Testing:** xUnit / MSTest, EF Core In-Memory / Unit Test Suite
 * **AI Service (In Progress - Phase 3):** Python (FastAPI / ML & LLM Inference)
@@ -53,7 +53,7 @@ TwinMind/
 |   └── Dockerfile
 ├── CoreEngine.Tests/
 │   └── AssetControllerTests.cs          # Unit and repository tests
-├── AiEengine/                           # (Phase 3) Python AI service
+├── AiEngine/                           # (Phase 3) Python AI service
 └── docker-compose.yml
 ```
 
@@ -86,17 +86,17 @@ TwinMind/
 4. **Configure the .NET API connection string**
    Set ConnectionStrings:DefaultConnection via .NET User Secrets or environment variables rather than committing credentials to source control:
    ```bash
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=tmdatabase;Username=<your-db-user>;Password=<your-db-password>" --project src/TwinMind.Api
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=tmdatabase;Username=<your-db-user>;Password=<your-db-password>" --project CoreEngine
    ```
 5. **Build and run the .NET API**
    ```bash
    dotnet restore
    dotnet build
-   dotnet run --project src/TwinMind.Api
+   dotnet run --project CoreEngine
    ```
    On startup, the API runs Database.MigrateAsync() and seeds initial asset data automatically.
 6. **Explore the API**
-   Open Swagger UI at https://localhost:5432/swagger to inspect and test endpoints.
+   Open Swagger UI at https://localhost:5000/swagger to inspect and test endpoints.
 
 ## API Endpoints (Core Assets)
 
